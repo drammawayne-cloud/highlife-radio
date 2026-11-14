@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const source='<html><head><meta name="robots" content="noindex,nofollow"></head><body><div id="footer-links"></div><script src="station-program.js?v=current"></script></body></html>';
+globalThis.fetch=async()=>new Response(source,{headers:{'Content-Type':'text/html','ETag':'old'}});
+test('valid seller files for both website and apps',async()=>{for(const p of ['ads.txt','app-ads.txt']){const r=await worker.fetch(new Request('https://nychighliferadio.com/'+p));assert.match(r.headers.get('content-type'),/^text\/plain/);assert.equal(await r.text(),'google.com, pub-8318737447418102, DIRECT, f08c47fec0942fa0\n');}});
+test('sitemap includes public pages only',async()=>{const r=await worker.fetch(new Request('https://nychighliferadio.com/sitemap.xml'));const s=await r.text();assert.match(r.headers.get('content-type'),/xml/);assert.match(s,/<loc>https:\/\/nychighliferadio.com\/about\//);assert.doesNotMatch(s,/admin|_editor/);});
+test('homepage repair preserves current player and adds ownership',async()=>{const r=await worker.fetch(new Request('https://nychighliferadio.com/'));const s=await r.text();assert.match(s,/index,follow/);assert.doesNotMatch(s,/noindex/);assert.match(s,/google-adsense-account/);assert.match(s,/station-program.js\?v=current/);assert.match(s,/Station information/);assert.equal(r.headers.get('etag'),null);});
+test('admin and previews stay untouched',async()=>{for(const p of ['/admin/','/?preview=1','/dj/']){const r=await worker.fetch(new Request('https://nychighliferadio.com'+p));assert.equal(await r.text(),source);}});
+test('no ad requests introduced',async()=>{const r=await worker.fetch(new Request('https://richrowrecords.com/'));const s=await r.text();assert.match(s,/google-adsense-account/);assert.doesNotMatch(s,/adsbygoogle.js/);});
+test('HEAD app-ads response has no body',async()=>{const r=await worker.fetch(new Request('https://yinggfu.com/app-ads.txt',{method:'HEAD'}));assert.equal(await r.text(),'');assert.equal(r.status,200);});

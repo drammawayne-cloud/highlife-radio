@@ -1,0 +1,15 @@
+{
+  "name": "publisher-monetization-repair",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {"pattern":"nychighliferadio.com/*","zone_name":"nychighliferadio.com"},
+    {"pattern":"richrowrecords.com/","zone_name":"richrowrecords.com"},
+    {"pattern":"richrowrecords.com/app-ads.txt","zone_name":"richrowrecords.com"},
+    {"pattern":"richrowrecords.com/sitemap.xml","zone_name":"richrowrecords.com"},
+    {"pattern":"assetsxray.com/app-ads.txt","zone_name":"assetsxray.com"},
+    {"pattern":"yinggfu.com/app-ads.txt","zone_name":"yinggfu.com"}
+  ]
+}
