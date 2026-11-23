@@ -1,10 +1,12 @@
 'use strict';
 (() => {
  const minuteOf = value => { const [h,m]=value.split(':').map(Number);return h*60+m; };
- function rotationAt(blocks,date=new Date()) {
+ function rotationAt(blocks,date=new Date(),weeklyShows=[]) {
   const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);
   const minutes=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
-  return blocks.find(block=>{const start=minuteOf(block.start),end=minuteOf(block.end);return end>start?minutes>=start&&minutes<end:minutes>=start||minutes<end;});
+  const block=blocks.find(block=>{const start=minuteOf(block.start),end=minuteOf(block.end);return end>start?minutes>=start&&minutes<end:minutes>=start||minutes<end;});
+  const weekday=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short'}).format(date);
+  return weeklyShows.find(show=>show.day===weekday&&show.blockId===block?.id)||block;
  }
  function hasPicture(rgba) {
   let total=0,squares=0,n=0;
@@ -17,7 +19,7 @@
  if(typeof document==='undefined')return;
  const screen=document.querySelector('[data-station-screen]');if(!screen)return;
  const video=screen.querySelector('video'),name=screen.querySelector('[data-rotation-name]'),time=screen.querySelector('[data-rotation-time]');
- function updateRotation(){const block=rotationAt(window.HIGHLIFE_ROTATION?.blocks||[]);name.textContent=block?.name||'NYC High Life Radio';time.textContent=block?block.time+' · New York time':'From New York to the world.';}
+ function updateRotation(){const block=rotationAt(window.HIGHLIFE_ROTATION?.blocks||[],new Date(),window.HIGHLIFE_ROTATION?.weeklyShows||[]);name.textContent=block?.name||'NYC High Life Radio';time.textContent=block?block.time+' · New York time':'From New York to the world.';}
  updateRotation();setInterval(updateRotation,15000);
  const canvas=document.createElement('canvas');canvas.width=32;canvas.height=18;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});

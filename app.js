@@ -14,11 +14,13 @@ function renderDay(day){
  document.querySelectorAll('.days button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===day)));
  $('slots').replaceChildren();
  for(const block of rotation.blocks){
+  const weeklyShow=rotation.weeklyShows?.find(show=>show.day===day&&show.blockId===block.id);
+  const display=weeklyShow||block;
   const card=document.createElement('details');card.className='slot';
   const summary=document.createElement('summary'),h=document.createElement('h3');
   const body=document.createElement('div');body.className='rotation-detail';
   const t=document.createElement('small'),p=document.createElement('p');
-  h.textContent=block.name;t.textContent=day+' · '+block.time;p.textContent=block.description;
+  h.textContent=weeklyShow?display.name+' · '+display.host:display.name;t.textContent=day+' · '+display.time;p.textContent=display.description;
   summary.append(h);body.append(t,p);card.append(summary,body);$('slots').append(card);
  }
 }

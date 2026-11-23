@@ -95,6 +95,19 @@ window.HIGHLIFE_ROTATION = {
       "replayOf": "lock-in"
     }
   ],
+  "weeklyShows": [
+    {
+      "id": "in-the-booth",
+      "blockId": "icing-in",
+      "day": "Thu",
+      "name": "In the Booth Show",
+      "host": "DJ Crush",
+      "time": "7 p.m. – 9 p.m.",
+      "start": "19:00",
+      "end": "21:00",
+      "description": "DJ Crush hosts In the Booth Show every Thursday from 7 to 9 p.m. New York time."
+    }
+  ],
   "commercials": {
     "cadence": "hourly",
     "minute": 0,

@@ -11,6 +11,12 @@ test('rotation changes on New York boundaries, including midnight and overnight'
 test('every minute has exactly the expected rotation across daylight saving seasons',()=>{
  for(const day of ['2026-01-15','2026-07-15'])for(let minute=0;minute<1440;minute++)assert.ok(rotationAt(blocks,new Date(Date.parse(day+'T00:00:00Z')+minute*60000)));
 });
+test('Thursday 7–9 p.m. belongs to DJ Crush, Wednesday and later hours stay unchanged',()=>{
+ const shows=scope.window.HIGHLIFE_ROTATION.weeklyShows;
+ assert.equal(rotationAt(blocks,new Date('2026-11-20T00:30:00Z'),shows).name,'In the Booth Show');
+ assert.equal(rotationAt(blocks,new Date('2026-11-19T00:30:00Z'),shows).name,'Icing Hour');
+ assert.equal(rotationAt(blocks,new Date('2026-11-20T02:15:00Z'),shows).name,'High Life Shift');
+});
 test('blank OBS picture keeps the default; a real image can fade in',()=>{
  assert.equal(hasPicture(new Uint8ClampedArray(32*18*4)),false);
  const solid=new Uint8ClampedArray(32*18*4).fill(90);assert.equal(hasPicture(solid),true);
