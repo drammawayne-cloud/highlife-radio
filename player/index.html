@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Listen live · NYC High Life Radio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252638,#080910 75%);color:#fff;min-height:100svh;font:16px system-ui}main{width:min(94%,870px);margin:auto;padding:4vh 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header img{height:64px;vertical-align:middle;margin-right:12px}a,button{color:inherit;text-decoration:none;font:inherit;font-weight:650}video{display:block;width:100%;aspect-ratio:16/9;background:#020204;border-radius:17px;margin:24px 0}button{padding:13px 23px;border:1px solid #665942;border-radius:30px;background:#181923}#play{background:#f5ce82;color:#181007;min-width:135px}small{color:#f5ce82;font-weight:700;letter-spacing:2px}h1{font-size:clamp(22px,4vw,38px);margin:6px 0;overflow-wrap:anywhere}p{color:#bcbdd0;margin:4px 0 20px}footer{margin-top:28px;border-top:1px solid #383848;padding-top:18px;font-size:14px}button:hover,a:hover{filter:brightness(1.2)}@media(max-width:540px){header img{height:44px}header{font-size:14px}main{padding-top:18px}}
+</style><script src="../vendor/hls-1.7.4.min.js"></script></head>
+<body><main><header><a href="https://nychighliferadio.com/"><img src="../radio-logo.png" alt="">NYC High Life Radio</a><a href="https://nychighliferadio.com/#schedule">Schedule ↗</a></header>
+<video id="program" poster="../radio-logo.png" controls playsinline preload="none" aria-label="NYC High Life Radio live broadcast"></video>
+<small id="state" role="status">READY TO LISTEN</small><h1 id="song">NYC High Life Radio</h1><p id="artist">Live from New York</p>
+<div class="row"><button id="play">▶ Play live</button><button id="mode">Audio only</button></div><footer><a href="https://nychighliferadio.com/">Station home</a><button id="share">Share station</button></footer>
+</main><script>
+const el=id=>document.getElementById(id),v=el('program'),state=el('state'),play=el('play'),mode=el('mode')
+let config,hls,only=false,serial=0
+async function meta(){
+ try{const r=await fetch(config.nowPlayingUrl,{cache:'no-store'}),d=await r.json(),s=d.now_playing?.song
+ el('song').textContent=s?.title||'NYC High Life Radio'
+ el('artist').textContent=d.live?.is_live?d.live.streamer_name||'Live DJ':s?.artist||'Live from New York'}catch{}
+}
+function start(audio){
+ const id=++serial
+ hls?.destroy();hls=null;v.pause();v.removeAttribute('src');v.load()
+ only=audio;mode.textContent=audio?'Watch live':'Audio only';state.textContent='CONNECTING…'
+ const fail=()=>{if(serial!==id)return;if(!audio)start(true);else state.textContent='STREAM UNAVAILABLE · RETRY PLAY'}
+ v.onerror=fail
+ const url=audio?config.streamUrl:new URL(config.programUrl||'/radio-program/index.m3u8','https://nychighliferadio.com').href
+ function run(){if(id===serial)v.play().catch(e=>{if(serial===id&&e.name!=='AbortError'){if(e.name==='NotAllowedError')state.textContent='PRESS PLAY TO LISTEN';else fail()}})}
+ if(!audio&&!v.canPlayType('application/vnd.apple.mpegurl')&&window.Hls?.isSupported()){
+ hls=new Hls({backBufferLength:12,maxBufferLength:16});hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});hls.on(Hls.Events.MANIFEST_PARSED,run);hls.loadSource(url);hls.attachMedia(v)
+ }else{v.src=url;run()}
+}
+v.onplaying=()=>{state.textContent=only?'LIVE AUDIO':'LIVE AUDIO + VIDEO';play.textContent='Ⅱ Pause'}
+v.onpause=()=>{play.textContent='▶ Play live';state.textContent='PAUSED'}
+v.onwaiting=()=>state.textContent='BUFFERING…'
+play.disabled=mode.disabled=true
+fetch('../station.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{config=c;if(location.hostname.endsWith('github.io')){only=true;mode.textContent='Watch live'}play.disabled=mode.disabled=false;meta();setInterval(meta,20000)}).catch(()=>state.textContent='OFFLINE · RELOAD TO RETRY')
+play.onclick=()=>v.paused?start(only):v.pause()
+mode.onclick=()=>{if(location.hostname.endsWith('github.io')&&only){location.assign('https://nychighliferadio.com/#listen');return}start(!only)}
+el('share').onclick=async()=>{const url='https://nychighliferadio.com/#listen';try{if(navigator.share)await navigator.share({title:document.title,url});else{await navigator.clipboard.writeText(url);el('share').textContent='Link copied'}}catch(e){if(e.name!=='AbortError')state.textContent='SHARE NYCHIGHLIFERADIO.COM'}}
+</script></body></html>
